@@ -196,11 +196,11 @@ Judge0 sirf Linux pe supported hai. Local runner sirf development ke liye hai: y
 
 | Step | Kya | Status |
 |---|---|---|
-| 1 | Setup, login, theme, question bank | building |
-| 2 | Workspace: editor, run/submit, samjhao, dry run, hints (bina AI) | building |
-| 3 | AI providers, guardrails, settings | building |
-| 4 | Profile, dashboard, badges, mock test | building |
-| 4b | My folders aur custom questions | building |
+| 1 | Setup, login, theme, question bank | ho gaya (150 me se 20 ke tests) |
+| 2 | Workspace: editor, run/submit, samjhao, dry run, hints (bina AI) | ho gaya |
+| 3 | AI providers, guardrails, settings | ho gaya (asli AI key se test baaki) |
+| 4 | Profile, dashboard, badges, mock test | ho gaya |
+| 4b | My folders aur custom questions | ho gaya (asli AI key se test baaki) |
 | 5 | Baaki 130 questions ka content, revision, study plan, Google login, Judge0 deploy | baad me |
 
 ## 15. Risks

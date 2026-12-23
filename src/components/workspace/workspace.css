@@ -59,6 +59,13 @@
   border-bottom-color: var(--ink);
   color: var(--ink);
 }
+@media (max-width: 480px) {
+  .stepper [role="tab"] {
+    gap: 5px;
+    padding: 0 7px;
+    white-space: nowrap;
+  }
+}
 .step-num {
   display: grid;
   place-items: center;

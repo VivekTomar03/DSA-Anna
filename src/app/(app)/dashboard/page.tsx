@@ -92,7 +92,7 @@ export default async function Dashboard() {
           <p className="stat-value">
             {progress.streak} <small>{progress.streak === 1 ? "day" : "days"}</small>
           </p>
-          <p className="stat-note">{progress.activeDays.length} active days in all</p>
+          <p className="stat-note">{progress.activeDays.length} active {progress.activeDays.length === 1 ? "day" : "days"} in all</p>
         </div>
         <div className="stat">
           <p className="label">Level</p>
