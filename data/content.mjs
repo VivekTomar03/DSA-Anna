@@ -1,6 +1,10 @@
-// Builds the question documents from QUESTION-LIST.md and top20.mjs.
+// Builds the question documents from QUESTION-LIST.md and the content files.
 // Used by the app (src/lib/content.ts) and by scripts/seed.mjs, so both see the same shape.
+import { MORE } from "./more.mjs";
 import { TOP20 } from "./top20.mjs";
+
+/** Every question that has a statement and test cases. */
+export const CONTENT = [...TOP20, ...MORE];
 
 // type: [javascript, python, java]
 export const TYPES = {
@@ -86,11 +90,9 @@ export function buildQuestions(markdown) {
   const bySlug = new Map(catalog.map((row) => [row.slug, row]));
   if (bySlug.size !== catalog.length) throw new Error("Two rows in QUESTION-LIST.md have the same title");
 
-  for (const question of TOP20) {
+  for (const question of CONTENT) {
     const row = bySlug.get(question.slug);
-    if (!row?.banks.includes("top20")) {
-      throw new Error(`${question.slug} must be in QUESTION-LIST.md with bank 20`);
-    }
+    if (!row) throw new Error(`${question.slug} has content but no row in QUESTION-LIST.md`);
     const params = question.params.map(([name, type, role]) => ({ name, type, harnessOnly: role === "harness" }));
     const details = {
       statement: question.statement,

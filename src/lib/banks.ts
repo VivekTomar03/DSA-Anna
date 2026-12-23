@@ -2,8 +2,9 @@
 import "server-only";
 import { sameAnswer, starterCode } from "../../data/content.mjs";
 import { AiError, aiReady } from "./ai";
+import { codeLines, isSafeReply } from "./ai/guard";
 import { draftQuestion } from "./ai/tutor";
-import { builtInQuestions, customQuestions } from "./content";
+import { builtInQuestions, customQuestions, GENERIC_HELP } from "./content";
 import { newId } from "./crypto";
 import { findDuplicate, firstLineTitle, titleKey, type Known } from "./dedupe";
 import { ApiError } from "./errors";
@@ -133,6 +134,10 @@ const strings = (value: unknown, max: number) =>
   Array.isArray(value)
     ? value.filter((item): item is string => typeof item === "string" && item.trim() !== "").slice(0, max).map((s) => s.slice(0, 300))
     : [];
+
+// The help the AI writes for a pasted question is later shown as it is, so the code guard runs on it here.
+const noCode = (value: string, fallback: string) => (value && isSafeReply(value, 0) ? value : fallback);
+const oneLine = (value: string) => (!value.includes("\n") && codeLines(value) <= 1 ? value : "");
 
 const isDifficulty = (value: unknown): value is Difficulty => ["easy", "medium", "hard"].includes(value as string);
 const COMPARE: Compare[] = ["exact", "unordered", "unordered-nested"];
@@ -311,7 +316,7 @@ function readDraft(raw: Record<string, unknown>): { draft?: Draft; problems: str
       input: test?.input as unknown[],
       expected: test?.expected,
       note: str(test?.note, 100),
-      explanation: explanations[i] ?? "",
+      explanation: noCode(explanations[i] ?? "", ""),
     }))
     .filter((test) => !problems.length && fits(params, returnType, test));
   need(tests.length >= 3, "give at least 3 tests whose values match the types");
@@ -348,12 +353,18 @@ function readDraft(raw: Record<string, unknown>): { draft?: Draft; problems: str
       compare: COMPARE.includes(raw.compare as Compare) ? (raw.compare as Compare) : "exact",
       edgeCases: strings(raw.edgeCases, 10),
       help: {
-        explain: { hinglish: str(explain?.hinglish, 1200), english: str(explain?.english, 1200) },
-        hints: { hinglish: hinglish!, english: english! },
+        explain: {
+          hinglish: noCode(str(explain?.hinglish, 1200), GENERIC_HELP.explain.hinglish),
+          english: noCode(str(explain?.english, 1200), GENERIC_HELP.explain.english),
+        },
+        hints: {
+          hinglish: hinglish!.map((hint, i) => noCode(hint, GENERIC_HELP.hints.hinglish[i])) as Help["hints"]["hinglish"],
+          english: english!.map((hint, i) => noCode(hint, GENERIC_HELP.hints.english[i])) as Help["hints"]["english"],
+        },
         keyLine: {
-          javascript: str(keyLine?.javascript, 200),
-          python: str(keyLine?.python, 200),
-          java: str(keyLine?.java, 200),
+          javascript: oneLine(str(keyLine?.javascript, 200)),
+          python: oneLine(str(keyLine?.python, 200)),
+          java: oneLine(str(keyLine?.java, 200)),
         },
         complexity: str(raw.complexity, 120),
       },
@@ -438,7 +449,10 @@ export function importWithAi(user: User, folderId: string, input: { title: strin
     let note: string;
     if (!usable.length) note = "Added without automatic checking: the test cases could not be verified.";
     else if (!check.verified) note = `Added with ${usable.length} test cases. They are not verified because code running is not set up.`;
-    else note = `Added with ${usable.length} verified test cases.${check.dropped ? ` ${check.dropped} that did not match were removed.` : ""}`;
+    else {
+      const removed = check.dropped ? ` ${check.dropped} that did not match ${check.dropped === 1 ? "was" : "were"} removed.` : "";
+      note = `Added with ${usable.length} verified test cases.${removed}`;
+    }
     return { added: { slug: question.slug, title: question.title }, note };
   });
 }

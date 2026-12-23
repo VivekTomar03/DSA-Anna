@@ -30,6 +30,16 @@ export type Question = {
 
 export type ReadyQuestion = Required<Question>;
 
+/** Raw entries from the content files (top20.mjs and more.mjs). */
+export const CONTENT: {
+  slug: string;
+  fn: string;
+  params: [string, string, string?][];
+  returns: string;
+  compare?: Compare;
+  tests: [unknown[], unknown, string][];
+  solve: (...args: never[]) => unknown;
+}[];
 export const TYPES: Record<string, [string, string, string]>;
 export function slugify(title: string): string;
 export function readCatalog(markdown: string): Omit<Question, "status">[];

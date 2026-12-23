@@ -34,7 +34,8 @@ export async function findQuestion(slug: string, userId: string): Promise<AnyQue
   return store.findOne<CustomQuestion>("customQuestions", { slug, ownerId: userId });
 }
 
-const GENERIC_HELP: Help = {
+/** Used when a question has no help of its own. */
+export const GENERIC_HELP: Help = {
   explain: {
     hinglish: "Question ko do baar padho. Likho: input kya hai, output kya chahiye, aur kaunse rules hain. Phir sabse chhota example haath se solve karo.",
     english: "Read the question twice. Write down the input, the output you need and the rules. Then solve the smallest example by hand.",

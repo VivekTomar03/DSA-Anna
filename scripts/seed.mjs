@@ -2,10 +2,17 @@
 //   Checks every test case against its reference answer and writes data/questions.seed.json.
 //   If MONGODB_URI is set, it also inserts/updates the `questions` collection (safe to re-run).
 import { readFileSync, writeFileSync } from "node:fs";
-import { buildQuestions, sameAnswer } from "../data/content.mjs";
-import { TOP20 } from "../data/top20.mjs";
+import { buildQuestions, CONTENT, sameAnswer } from "../data/content.mjs";
 
 const root = new URL("../", import.meta.url);
+
+// The app reads .env.local; so should this, or MONGODB_URI set there would be missed.
+// Variables already set in the shell win.
+try {
+  process.loadEnvFile(new URL(".env.local", root));
+} catch (error) {
+  if (error.code !== "ENOENT") throw error;
+}
 
 class ListNode {
   constructor(val) {
@@ -86,7 +93,7 @@ const docs = buildQuestions(readFileSync(new URL("QUESTION-LIST.md", root), "utf
 
 const failures = [];
 let passed = 0;
-for (const question of TOP20) {
+for (const question of CONTENT) {
   question.tests.forEach(([input, expected, note], i) => {
     const got = runReference(question, input);
     if (sameAnswer(got, expected, question.compare)) passed++;

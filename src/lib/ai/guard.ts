@@ -38,7 +38,8 @@ export function codeLines(reply: string): number {
     line = line.replace(/^([-*•]|\d+[.)])\s+/, "");
     const inline = [...line.matchAll(/`([^`]+)`/g)].map((match) => match[1].trim()).filter(looksLikeCode).length;
     const whole = line.replace(/^`|`$/g, "");
-    const statements = (whole.match(/;/g) ?? []).length;
+    // The two semicolons of a `for (;;)` header do not make it three statements.
+    const statements = (whole.replace(/\bfor\s*\((?:[^;]*;){2}[^{]*?\)/g, "for").match(/;/g) ?? []).length;
     if (statements > 1) count += statements;
     else if (inline) count += inline;
     else if (looksLikeCode(whole)) count++;

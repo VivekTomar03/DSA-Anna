@@ -11,7 +11,7 @@ const SOLUTION = "```js\nfunction solve(nums, target) {\n  const seen = new Map(
 function imported(prompt: string): string {
   const pasted = work(prompt);
   if (/two questions/i.test(pasted)) return JSON.stringify({ isSingleProblem: false });
-  const title = /title:\s*(.+)/i.exec(pasted)?.[1]?.trim() || "Total of a List";
+  const title = /^title:[ \t]*(\S.*)$/im.exec(pasted)?.[1]?.trim() || "Total of a List";
   return JSON.stringify({
     isSingleProblem: true,
     duplicateOf: null,
