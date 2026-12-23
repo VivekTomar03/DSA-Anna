@@ -1,6 +1,6 @@
 # Tech-DSA: Product Requirements Document
 
-v0.2 · 23 December 2026 · tech stack approved, build shuru
+v0.3 · 23 December 2026 · tech stack approved, build chal raha hai. v0.3 me juda: apna question bank (folders)
 
 ## 1. Product ek line me
 
@@ -47,6 +47,7 @@ Levels: beginner, intermediate, advanced.
 - **AI setup (optional):** Settings → provider chuno (Gemini, Groq, OpenAI, Claude) → API key daalo → models load → save.
 - **Practice:** question → Understand (samjhao) → Dry run → Code → Submit → Review.
 - **Mock test:** 5 questions, timer, hints band → report.
+- **Apna bank:** My folders → folder banao → question paste karo → tests verify → folder me judta hai → wahi practice flow.
 
 ## 7. Features
 
@@ -113,6 +114,15 @@ Levels: beginner, intermediate, advanced.
 ### 7.10 Review
 - Pass hone ke baad target time/space complexity dikhti hai. AI ho toh aapke code pe chhota review, bina code likhe.
 
+### 7.11 My folders (apna question bank)
+- Student kitne bhi folders bana sakta hai (jaise "Amazon prep"). Ek naam ka ek hi folder.
+- Folder me do tarah se question aate hain: built-in 150 me se, ya apna question paste karke.
+- **Ek baar me ek question.** Paste me ek se zyada question hon toh add nahi hota.
+- **AI ke saath:** AI question samajh ke title, statement, constraints, function signature, examples, edge case test cases, 4 hints, explanation aur apna solution banata hai. Server us solution ko chala ke test cases check karta hai; jo match nahi karte wo hata diye jaate hain. **Solution student ko kabhi nahi dikhta.**
+- **Bina AI:** student khud title aur statement likhta hai, chahe toh function signature aur test cases bhi. Test cases na hon toh auto-check nahi hota, baaki flow (samjhao, dry run, code) wahi rehta hai.
+- **Duplicate nahi:** naya question aapke saare folders aur built-in 150 se match kiya jaata hai (title aur text se; AI ho toh meaning se bhi). Match mile toh naya nahi banta, purana wala hi folder me jod sakte hain. Ek folder me ek question do baar nahi aata.
+- Custom questions private hain (sirf banane wale ko dikhte hain). Badges sirf built-in questions pe gine jaate hain, custom solved alag dikhte hain.
+
 ## 8. UI requirements
 - Premium, tool jaisa look. Generic "AI-generated" design nahi (purple gradient, emoji, har jagah same card).
 - Light aur dark theme: app, editor, whiteboard, forms, sab jagah. Choice yaad rehti hai.
@@ -130,9 +140,12 @@ Levels: beginner, intermediate, advanced.
 | Dry run check | question, input, expected output, dry run | attempt me |
 | Hint | question, code, failing test, level, pichhle hints | attempt me |
 | Review | question, pass hua code | attempt me |
+| Question import | paste kiya text, maujooda titles (duplicate ke liye) | custom question me |
 
 **Guardrails**
-- Reference solution AI ke prompt me kabhi nahi jaata (wo DB me bhi nahi hai).
+- Hint, samjhao aur dry run ke prompt me koi reference solution nahi jaata. Built-in questions ke solution DB me hain hi nahi.
+- Custom question ka AI-banaya solution sirf server pe rehta hai (test verify karne ke liye), browser ko kabhi nahi jaata.
+- Wo solution chalane se pehle check hota hai (`require`, `import`, `process`, `eval` jaisi cheezein mana) aur user code wale runner me hi chalta hai.
 - Har reply server pe check hota hai: level 1 se 3 me code nahi, level 4 me max 1 line. Zyada ho toh dobara generate, phir bhi ho toh likha hua hint dikhta hai.
 - Student ka text aur photo "data" maana jaata hai, instructions nahi.
 - Text aur photo ki size limit, aur har user ki daily AI call limit.
@@ -164,6 +177,8 @@ Judge0 sirf Linux pe supported hai. Local runner sirf development ke liye hai: y
 | `mocks` | mock test aur uske results |
 | `cache` | AI explanations, daily usage |
 | `questions` | seed script se (150, Top 20 content ke saath) |
+| `customQuestions` | user ke apne questions, tests, hints (private) |
+| `folders` | user ke folders aur unke questions |
 
 ## 12. Security aur privacy
 - Password scrypt hash. API keys encrypted. `APP_SECRET` production me zaruri.
@@ -185,6 +200,7 @@ Judge0 sirf Linux pe supported hai. Local runner sirf development ke liye hai: y
 | 2 | Workspace: editor, run/submit, samjhao, dry run, hints (bina AI) | building |
 | 3 | AI providers, guardrails, settings | building |
 | 4 | Profile, dashboard, badges, mock test | building |
+| 4b | My folders aur custom questions | building |
 | 5 | Baaki 130 questions ka content, revision, study plan, Google login, Judge0 deploy | baad me |
 
 ## 15. Risks
@@ -206,3 +222,5 @@ Judge0 sirf Linux pe supported hai. Local runner sirf development ke liye hai: y
 | Tutor language | Hinglish default, English option |
 | Dry run skip | nahi |
 | Public launch kab | open (pehle local/beta) |
+| Custom question bina AI | manual entry, test cases optional |
+| Custom questions aur badges | badges me nahi gine jaate |
