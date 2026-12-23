@@ -1,0 +1,13 @@
+{
+  "name": "tech-dsa",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "node scripts/copy-monaco.mjs && next dev -H 127.0.0.1",
+    "build": "node scripts/copy-monaco.mjs && next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "seed": "node scripts/seed.mjs",
+    "test": "playwright test"
+  }
+}
