@@ -11,7 +11,7 @@ import { javascriptProgram } from "./harness-js";
 import { pythonProgram } from "./harness-py";
 import { parseOutput, type RawRun, type Signature } from "./types";
 
-const RUN_MS = 8000;
+const RUN_MS = 10000; // includes starting the runtime, which is slow on a busy computer
 const COMPILE_MS = 30000; // the first javac after installing a JDK can be very slow
 const MAX_OUTPUT = 1_000_000;
 const PARALLEL = 2;
@@ -104,7 +104,8 @@ function summarise(result: Exec, mark: string, count: number): RawRun {
   const { compile, cases } = parseOutput(result.stdout, mark, count);
   if (compile !== undefined) return { status: "compile_error", message: compile, cases };
   const complete = cases.every((item) => item.done);
-  if (result.timedOut) return { status: "timeout", message: "Time limit exceeded.", cases };
+  // Every answer arrived: a late exit or a busy server is not the student's time limit.
+  if (result.timedOut && !complete) return { status: "timeout", message: "Time limit exceeded.", cases };
   if (result.overflow) return { status: "runtime_error", message: "Your code printed too much output.", cases };
   if (!complete) {
     const detail = result.stderr.trim().split(/\r?\n/).slice(-6).join("\n").slice(0, 800);

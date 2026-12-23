@@ -59,7 +59,8 @@ test("hidden tests and reference answers never reach the browser", async ({ page
   await signUp(page);
   await unlockEditor(page.request, "two-sum");
   const html = await (await page.request.get("/problems/two-sum")).text();
-  expect(html).not.toContain("same element cannot be used twice"); // a test note
+  expect(html).not.toContain("testCases");
+  expect(html).not.toContain("duplicates apart"); // the note of a hidden test
   expect(html).not.toContain("1000000000,-1000000000"); // a hidden input
   expect(html).not.toContain("seen.set"); // reference solution / level 4 hint
 
